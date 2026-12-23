@@ -181,6 +181,7 @@ scripts/setup.sh   the installer
 SKILL.md           notes in Claude Code skill format (Turkish)
 README.md          this file
 README.tr.md       Turkish version
+LICENSE            MIT license
 ```
 
 The script's comments and console messages are in Turkish (`HATA` = error, `UYARI` = warning).
@@ -189,3 +190,7 @@ The script's comments and console messages are in Turkish (`HATA` = error, `UYAR
 
 - [raspberrypi-ui](https://github.com/raspberrypi-ui): source of the RPi desktop components
 - [rpios-look](https://github.com/b1ack0p/rpios-look): similar project for amd64 that repackages the packages; on arm64 the RPi repository can be used directly
+
+## License
+
+[MIT](LICENSE). It covers this script and documentation only; the software the script installs keeps its own licenses.

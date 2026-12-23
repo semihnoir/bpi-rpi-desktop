@@ -181,9 +181,14 @@ scripts/setup.sh   kurulum scripti
 SKILL.md           Claude Code skill biçiminde notlar
 README.md          İngilizce anlatım
 README.tr.md       bu dosya
+LICENSE            MIT lisansı
 ```
 
 ## Kaynaklar
 
 - [raspberrypi-ui](https://github.com/raspberrypi-ui): RPi masaüstü bileşenlerinin kaynağı
 - [rpios-look](https://github.com/b1ack0p/rpios-look): paketleri yeniden paketleyen, amd64 için benzer bir proje; arm64'te RPi deposu doğrudan kullanılabiliyor
+
+## Lisans
+
+[MIT](LICENSE). Yalnızca bu script ve belgeleri kapsar; scriptin kurduğu yazılımlar kendi lisanslarına tabidir.
