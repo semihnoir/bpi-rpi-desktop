@@ -36,7 +36,7 @@ There is no uninstall script. The [changed files](#changed-files) table lists wh
 
 ```bash
 sudo apt update && sudo apt install -y git curl
-git clone <repo-url> bpi-rpi-desktop
+git clone https://github.com/semihnoir/bpi-rpi-desktop
 cd bpi-rpi-desktop
 sudo bash scripts/setup.sh --dry-run   # optional: simulate the package install
 sudo bash scripts/setup.sh             # asks a few questions, then installs

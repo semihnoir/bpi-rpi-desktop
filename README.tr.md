@@ -36,7 +36,7 @@ Kaldırma scripti yoktur. Geri alınacakları [değiştirilen dosyalar](#değiş
 
 ```bash
 sudo apt update && sudo apt install -y git curl
-git clone <repo-url> bpi-rpi-desktop
+git clone https://github.com/semihnoir/bpi-rpi-desktop
 cd bpi-rpi-desktop
 sudo bash scripts/setup.sh --dry-run   # isteğe bağlı: paket kurulumunu simüle eder
 sudo bash scripts/setup.sh             # birkaç soru sorar, sonra kurar
