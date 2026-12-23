@@ -17,7 +17,7 @@ KEY_DEB=pool/main/r/raspberrypi-archive-keyring/raspberrypi-archive-keyring_2025
 KEY_SHA256=2e727149d7acb8cc7f604e66d0049161039c8aa1eaf1175e54f9e69d963d60e4
 PI_APPS_REPO=https://github.com/Botspot/pi-apps
 PI_APPS_INSTALLER=https://raw.githubusercontent.com/Botspot/pi-apps/master/install
-CONF=${CONF:-/etc/bpi-rpd-setup.conf}
+CONF=${CONF:-/etc/bpi-rpi-setup.conf}
 SETTINGS=(SCRIPT_LANG TARGET_USER LOCALE TIMEZONE KEYBOARD WIFI_COUNTRY SESSION AUTOLOGIN NOPASSWD_SUDO PI_APPS)
 
 PACKAGES=(
@@ -417,7 +417,7 @@ main() {
   show_config
   confirm
 
-  exec > >(tee -a /var/log/bpi-rpd-setup.log) 2>&1
+  exec > >(tee -a /var/log/bpi-rpi-setup.log) 2>&1
   show_config
   export DEBIAN_FRONTEND=noninteractive
   APT=(apt-get -o DPkg::Lock::Timeout=600 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold)

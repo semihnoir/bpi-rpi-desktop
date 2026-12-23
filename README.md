@@ -1,15 +1,15 @@
-# bpi-rpd-desktop
+# bpi-rpi-desktop
 
 **English** | [Türkçe](README.tr.md)
 
 Turns a minimal Armbian install on the **Banana Pi M4 Berry** into a **Raspberry Pi OS desktop** with a single script: the original RPi panel, theme and settings tools, with GPU acceleration, WiFi, Chromium, mpv and Pi-Apps.
 
-| | |
-|---|---|
-| Board | Banana Pi M4 Berry (Allwinner H618, Mali-G31, RTL8821CU WiFi) |
-| Image | [Armbian Trixie current minimal](https://dl.armbian.com/bananapim4berry/Trixie_current_minimal) |
-| Base system | Debian 13 "trixie", arm64 |
-| Session | `rpd-labwc` (Wayland, default) or `rpd-x` (X11) |
+|             |                                                                                                 |
+| ----------- | ----------------------------------------------------------------------------------------------- |
+| Board       | Banana Pi M4 Berry (Allwinner H618, Mali-G31, RTL8821CU WiFi)                                   |
+| Image       | [Armbian Trixie current minimal](https://dl.armbian.com/bananapim4berry/Trixie_current_minimal) |
+| Base system | Debian 13 "trixie", arm64                                                                       |
+| Session     | `rpd-labwc` (Wayland, default) or `rpd-x` (X11)                                                 |
 
 This is a community script. It is not affiliated with Raspberry Pi, Banana Pi or Armbian.
 
@@ -36,8 +36,8 @@ There is no uninstall script. The [changed files](#changed-files) table lists wh
 
 ```bash
 sudo apt update && sudo apt install -y git curl
-git clone <repo-url> bpi-rpd-desktop
-cd bpi-rpd-desktop
+git clone <repo-url> bpi-rpi-desktop
+cd bpi-rpi-desktop
 sudo bash scripts/setup.sh --dry-run   # optional: simulate the package install
 sudo bash scripts/setup.sh             # asks a few questions, then installs
 sudo reboot
@@ -49,7 +49,7 @@ sudo reboot
 bash scripts/setup.sh --verify
 ```
 
-The script is safe to run again. Its log is `/var/log/bpi-rpd-setup.log`.
+The script is safe to run again. Its log is `/var/log/bpi-rpi-setup.log`.
 
 `--dry-run` is not completely read-only: it corrects the Debian security URL, installs the RPi keyring, adds the repository and pin files and runs `apt update`. It installs none of the desktop packages.
 
@@ -57,18 +57,18 @@ The script is safe to run again. Its log is `/var/log/bpi-rpd-setup.log`.
 
 The first question is the script's own language (English or Turkish). Press Enter to accept the value in brackets. A summary is shown and confirmed before anything changes.
 
-| Question | Variable | Default |
-|---|---|---|
-| Script language | `SCRIPT_LANG` (`en` / `tr`) | `tr` if the system is Turkish, otherwise `en` |
-| System language | `LOCALE` | Turkish: `tr_TR.UTF-8`; English: current system value |
-| Time zone | `TIMEZONE` | Turkish: `Europe/Istanbul`; English: current system value |
-| Keyboard layout | `KEYBOARD` | Turkish: `tr`; English: current system value |
-| WiFi country code | `WIFI_COUNTRY` | From the time zone, otherwise `TR` |
-| Session | `SESSION` | `rpd-labwc` (Wayland); `rpd-x` is X11 |
-| Automatic login | `AUTOLOGIN` (`yes` / `no`) | `yes` |
-| Passwordless sudo | `NOPASSWD_SUDO` (`yes` / `no`) | `yes` |
-| Pi-Apps | `PI_APPS` (`yes` / `no`) | `yes` |
-| (not asked) | `TARGET_USER` | The user who ran `sudo` |
+| Question          | Variable                       | Default                                                   |
+| ----------------- | ------------------------------ | --------------------------------------------------------- |
+| Script language   | `SCRIPT_LANG` (`en` / `tr`)    | `tr` if the system is Turkish, otherwise `en`             |
+| System language   | `LOCALE`                       | Turkish: `tr_TR.UTF-8`; English: current system value     |
+| Time zone         | `TIMEZONE`                     | Turkish: `Europe/Istanbul`; English: current system value |
+| Keyboard layout   | `KEYBOARD`                     | Turkish: `tr`; English: current system value              |
+| WiFi country code | `WIFI_COUNTRY`                 | From the time zone, otherwise `TR`                        |
+| Session           | `SESSION`                      | `rpd-labwc` (Wayland); `rpd-x` is X11                     |
+| Automatic login   | `AUTOLOGIN` (`yes` / `no`)     | `yes`                                                     |
+| Passwordless sudo | `NOPASSWD_SUDO` (`yes` / `no`) | `yes`                                                     |
+| Pi-Apps           | `PI_APPS` (`yes` / `no`)       | `yes`                                                     |
+| (not asked)       | `TARGET_USER`                  | The user who ran `sudo`                                   |
 
 A variable set on the command line skips its question. `--yes` asks nothing and keeps the current system language, time zone and keyboard unless you set them:
 
@@ -76,34 +76,34 @@ A variable set on the command line skips its question. `--yes` asks nothing and 
 sudo SCRIPT_LANG=en LOCALE=de_DE.UTF-8 TIMEZONE=Europe/Berlin KEYBOARD=de PI_APPS=no bash scripts/setup.sh --yes
 ```
 
-Choices are saved to `/etc/bpi-rpd-setup.conf`. On the next run they are the defaults, and `--verify` checks against them. Answering `no` later removes the autologin or the sudo rule that the script added. An already installed Pi-Apps is not removed.
+Choices are saved to `/etc/bpi-rpi-setup.conf`. On the next run they are the defaults, and `--verify` checks against them. Answering `no` later removes the autologin or the sudo rule that the script added. An already installed Pi-Apps is not removed.
 
 ## What gets installed
 
 All packages are installed with **Recommends disabled**. With it enabled, apt pulls in 400+ extra packages, a first-run wizard and Pi-specific EEPROM tools. Anything useful that would have arrived that way is listed explicitly.
 
-| Group | Packages |
-|---|---|
-| Desktop | `rpd-wayland-core` `rpd-wayland-extras` `rpd-x-core` `rpd-theme` `rpd-preferences` `pi-greeter` |
-| Look | `pixtrix-theme` `pixtrix-icons` `rpd-wallpaper-trixie` `fonts-nunito-sans` |
-| Accessories | `mousepad` `eom` `evince` `xarchiver` `galculator` `lxtask` |
-| Settings tools | `rpcc` `pipanel` `rc-gui` `raindrop` `rasputin` `rp-prefapps` `grim` `gui-screenshot` |
-| Audio, fonts, desktop integration | `pipewire-alsa` `fonts-liberation2` `xdg-utils` `xdg-user-dirs` `upower` |
-| GPU (Mesa, from Debian) | `libgl1-mesa-dri` `libegl-mesa0` `libgles2` `libgbm1` `mesa-vulkan-drivers` `mesa-utils` |
-| Applications | `chromium` `chromium-sandbox` `chromium-l10n` `rpi-chromium-mods` `mpv` |
-| Language and keyboard | `locales` `tzdata` `keyboard-configuration` |
-| Network | `network-manager` `iw` `wireless-regdb` `rfkill` |
-| Outside apt, optional | Pi-Apps: <https://github.com/Botspot/pi-apps> |
+| Group                             | Packages                                                                                        |
+| --------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Desktop                           | `rpd-wayland-core` `rpd-wayland-extras` `rpd-x-core` `rpd-theme` `rpd-preferences` `pi-greeter` |
+| Look                              | `pixtrix-theme` `pixtrix-icons` `rpd-wallpaper-trixie` `fonts-nunito-sans`                      |
+| Accessories                       | `mousepad` `eom` `evince` `xarchiver` `galculator` `lxtask`                                     |
+| Settings tools                    | `rpcc` `pipanel` `rc-gui` `raindrop` `rasputin` `rp-prefapps` `grim` `gui-screenshot`           |
+| Audio, fonts, desktop integration | `pipewire-alsa` `fonts-liberation2` `xdg-utils` `xdg-user-dirs` `upower`                        |
+| GPU (Mesa, from Debian)           | `libgl1-mesa-dri` `libegl-mesa0` `libgles2` `libgbm1` `mesa-vulkan-drivers` `mesa-utils`        |
+| Applications                      | `chromium` `chromium-sandbox` `chromium-l10n` `rpi-chromium-mods` `mpv`                         |
+| Language and keyboard             | `locales` `tzdata` `keyboard-configuration`                                                     |
+| Network                           | `network-manager` `iw` `wireless-regdb` `rfkill`                                                |
+| Outside apt, optional             | Pi-Apps: <https://github.com/Botspot/pi-apps>                                                   |
 
 ## Third-party sources
 
-| Source | Address | Used for |
-|---|---|---|
-| Raspberry Pi apt repository | <http://archive.raspberrypi.com/debian> | Desktop, theme, settings tools |
-| Its keyring package | <http://archive.raspberrypi.com/debian/pool/main/r/raspberrypi-archive-keyring/raspberrypi-archive-keyring_2025.1+rpt1_all.deb> | Repository signature (SHA-256 checked) |
-| Pi-Apps repository | <https://github.com/Botspot/pi-apps> | App store (optional) |
-| Pi-Apps installer | <https://raw.githubusercontent.com/Botspot/pi-apps/master/install> | What the script runs to install it |
-| Armbian image | <https://dl.armbian.com/bananapim4berry/Trixie_current_minimal> | Base system |
+| Source                      | Address                                                                                                                         | Used for                               |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| Raspberry Pi apt repository | <http://archive.raspberrypi.com/debian>                                                                                         | Desktop, theme, settings tools         |
+| Its keyring package         | <http://archive.raspberrypi.com/debian/pool/main/r/raspberrypi-archive-keyring/raspberrypi-archive-keyring_2025.1+rpt1_all.deb> | Repository signature (SHA-256 checked) |
+| Pi-Apps repository          | <https://github.com/Botspot/pi-apps>                                                                                            | App store (optional)                   |
+| Pi-Apps installer           | <https://raw.githubusercontent.com/Botspot/pi-apps/master/install>                                                              | What the script runs to install it     |
+| Armbian image               | <https://dl.armbian.com/bananapim4berry/Trixie_current_minimal>                                                                 | Base system                            |
 
 ## Problems and fixes
 
@@ -177,34 +177,34 @@ sudo dpkg-divert --rename --remove /usr/lib/aarch64-linux-gnu/rpcc/librpcc_about
 
 ## Troubleshooting
 
-| Symptom | What to check |
-|---|---|
-| Black screen or login loop | Over SSH, switch to X11: `sudo SESSION=rpd-x bash scripts/setup.sh --yes`, then reboot. Logs: `journalctl -b -u lightdm`, `~/.xsession-errors` |
-| Slow drawing | `eglinfo -B -p gbm`, `es2_info` or `glxinfo -B` should report `Mali-G31 (Panfrost)` |
-| `llvmpipe` listed in `eglinfo` | Normal: it is the software "Device platform" entry. Judge by the GBM platform |
-| No WiFi | `lsmod \| grep rtw88`, `rfkill list`, `sudo dmesg \| grep rtw`, `nmtui` |
+| Symptom                        | What to check                                                                                                                                  |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Black screen or login loop     | Over SSH, switch to X11: `sudo SESSION=rpd-x bash scripts/setup.sh --yes`, then reboot. Logs: `journalctl -b -u lightdm`, `~/.xsession-errors` |
+| Slow drawing                   | `eglinfo -B -p gbm`, `es2_info` or `glxinfo -B` should report `Mali-G31 (Panfrost)`                                                            |
+| `llvmpipe` listed in `eglinfo` | Normal: it is the software "Device platform" entry. Judge by the GBM platform                                                                  |
+| No WiFi                        | `lsmod \| grep rtw88`, `rfkill list`, `sudo dmesg \| grep rtw`, `nmtui`                                                                        |
 
 ## Changed files
 
-| Path | Change |
-|---|---|
-| `/etc/apt/sources.list.d/raspi.sources` | RPi repository |
-| `/etc/apt/preferences.d/raspi-pin` | Pin rules |
-| `/etc/apt/sources.list.d/debian.sources` | Security URL |
-| `/etc/modprobe.d/8821cu.conf` | Blacklist commented out |
-| `/etc/modprobe.d/zz-bpi-wifi.conf` | rfkill and regulatory domain |
-| `/etc/modules-load.d/panfrost.conf` | Load Panfrost at boot |
-| `/etc/xdg/labwc*/environment` | GLES2 renderer |
-| `/etc/X11/xorg.conf.d/20-sun4i-panfrost.conf` | Xorg GPU setup |
-| `/etc/chromium.d/99-panfrost` | Chromium flags |
-| `/etc/mpv/mpv.conf` | Video output |
-| `/etc/netplan/99-network-manager.yaml` | Renderer |
-| `/etc/sudoers.d/90-<user>-nopasswd` | Passwordless sudo |
-| `/etc/lightdm/lightdm.conf`, `/etc/X11/default-display-manager` | Session, greeter, autologin |
-| `/etc/locale.gen`, `/etc/default/locale` | System language |
-| `/etc/localtime`, `/etc/timezone` | Time zone |
-| `/etc/default/keyboard` | Keyboard layout |
-| `/etc/bpi-rpd-setup.conf` | Saved choices |
+| Path                                                            | Change                       |
+| --------------------------------------------------------------- | ---------------------------- |
+| `/etc/apt/sources.list.d/raspi.sources`                         | RPi repository               |
+| `/etc/apt/preferences.d/raspi-pin`                              | Pin rules                    |
+| `/etc/apt/sources.list.d/debian.sources`                        | Security URL                 |
+| `/etc/modprobe.d/8821cu.conf`                                   | Blacklist commented out      |
+| `/etc/modprobe.d/zz-bpi-wifi.conf`                              | rfkill and regulatory domain |
+| `/etc/modules-load.d/panfrost.conf`                             | Load Panfrost at boot        |
+| `/etc/xdg/labwc*/environment`                                   | GLES2 renderer               |
+| `/etc/X11/xorg.conf.d/20-sun4i-panfrost.conf`                   | Xorg GPU setup               |
+| `/etc/chromium.d/99-panfrost`                                   | Chromium flags               |
+| `/etc/mpv/mpv.conf`                                             | Video output                 |
+| `/etc/netplan/99-network-manager.yaml`                          | Renderer                     |
+| `/etc/sudoers.d/90-<user>-nopasswd`                             | Passwordless sudo            |
+| `/etc/lightdm/lightdm.conf`, `/etc/X11/default-display-manager` | Session, greeter, autologin  |
+| `/etc/locale.gen`, `/etc/default/locale`                        | System language              |
+| `/etc/localtime`, `/etc/timezone`                               | Time zone                    |
+| `/etc/default/keyboard`                                         | Keyboard layout              |
+| `/etc/bpi-rpi-setup.conf`                                       | Saved choices                |
 
 ## Repository layout
 

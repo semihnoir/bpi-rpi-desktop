@@ -1,5 +1,5 @@
 ---
-name: bpi-rpd-desktop
+name: bpi-rpi-desktop
 description: Banana Pi M4 Berry (Allwinner H618) uzerindeki Armbian Debian 13 trixie'ye Raspberry Pi OS masaustunu kurar - WiFi blacklist, Panfrost GPU, chromium, mpv, pi-apps, sifresiz sudo, otomatik giris. Bu kurulumu tekrarlamak, onarmak veya sorun gidermek istendiginde kullan.
 ---
 
@@ -7,16 +7,16 @@ description: Banana Pi M4 Berry (Allwinner H618) uzerindeki Armbian Debian 13 tr
 
 ## Calistirma
 ```bash
-sudo bash ~/.claude/skills/bpi-rpd-desktop/scripts/setup.sh --dry-run
-sudo bash ~/.claude/skills/bpi-rpd-desktop/scripts/setup.sh
+sudo bash ~/.claude/skills/bpi-rpi-desktop/scripts/setup.sh --dry-run
+sudo bash ~/.claude/skills/bpi-rpi-desktop/scripts/setup.sh
 sudo reboot
-bash ~/.claude/skills/bpi-rpd-desktop/scripts/setup.sh --verify
+bash ~/.claude/skills/bpi-rpi-desktop/scripts/setup.sh --verify
 ```
-Gunluk: `/var/log/bpi-rpd-setup.log`. Betik tekrar calistirilabilir.
+Gunluk: `/var/log/bpi-rpi-setup.log`. Betik tekrar calistirilabilir.
 Betik etkilesimlidir (`--yes` ile sormaz). Degiskenler: `SCRIPT_LANG` (en|tr), `LOCALE`, `TIMEZONE`, `KEYBOARD`,
 `WIFI_COUNTRY`, `SESSION` (`rpd-labwc` | `rpd-x`), `AUTOLOGIN`, `NOPASSWD_SUDO`, `PI_APPS` (yes|no), `TARGET_USER`.
-Secimler `/etc/bpi-rpd-setup.conf` dosyasina kaydedilir.
-Yeni bir karta tasirken bu klasoru (`~/.claude/skills/bpi-rpd-desktop`) kopyalamak yeterli.
+Secimler `/etc/bpi-rpi-setup.conf` dosyasina kaydedilir.
+Yeni bir karta tasirken bu klasoru (`~/.claude/skills/bpi-rpi-desktop`) kopyalamak yeterli.
 
 ## Adimlar ve nedenleri
 1. **RPi deposu** (`archive.raspberrypi.com/debian trixie main`), anahtar paketi sha256 ile dogrulanir.

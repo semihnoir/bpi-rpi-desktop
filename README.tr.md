@@ -1,15 +1,15 @@
-# bpi-rpd-desktop
+# bpi-rpi-desktop
 
 [English](README.md) | **Türkçe**
 
 **Banana Pi M4 Berry** üzerindeki minimal Armbian kurulumunu tek bir script ile **Raspberry Pi OS masaüstüne** dönüştürür: orijinal RPi paneli, teması ve ayar araçları; GPU hızlandırma, WiFi, Chromium, mpv ve Pi-Apps ile birlikte.
 
-| | |
-|---|---|
-| Kart | Banana Pi M4 Berry (Allwinner H618, Mali-G31, RTL8821CU WiFi) |
-| İmaj | [Armbian Trixie current minimal](https://dl.armbian.com/bananapim4berry/Trixie_current_minimal) |
-| Temel sistem | Debian 13 "trixie", arm64 |
-| Oturum | `rpd-labwc` (Wayland, varsayılan) veya `rpd-x` (X11) |
+|              |                                                                                                 |
+| ------------ | ----------------------------------------------------------------------------------------------- |
+| Kart         | Banana Pi M4 Berry (Allwinner H618, Mali-G31, RTL8821CU WiFi)                                   |
+| İmaj         | [Armbian Trixie current minimal](https://dl.armbian.com/bananapim4berry/Trixie_current_minimal) |
+| Temel sistem | Debian 13 "trixie", arm64                                                                       |
+| Oturum       | `rpd-labwc` (Wayland, varsayılan) veya `rpd-x` (X11)                                            |
 
 Bu bir topluluk scriptidir; Raspberry Pi, Banana Pi veya Armbian ile resmi bir bağı yoktur.
 
@@ -36,8 +36,8 @@ Kaldırma scripti yoktur. Geri alınacakları [değiştirilen dosyalar](#değiş
 
 ```bash
 sudo apt update && sudo apt install -y git curl
-git clone <repo-url> bpi-rpd-desktop
-cd bpi-rpd-desktop
+git clone <repo-url> bpi-rpi-desktop
+cd bpi-rpi-desktop
 sudo bash scripts/setup.sh --dry-run   # isteğe bağlı: paket kurulumunu simüle eder
 sudo bash scripts/setup.sh             # birkaç soru sorar, sonra kurar
 sudo reboot
@@ -49,7 +49,7 @@ sudo reboot
 bash scripts/setup.sh --verify
 ```
 
-Scripti tekrar çalıştırmak güvenlidir. Günlüğü `/var/log/bpi-rpd-setup.log` dosyasındadır.
+Scripti tekrar çalıştırmak güvenlidir. Günlüğü `/var/log/bpi-rpi-setup.log` dosyasındadır.
 
 `--dry-run` tamamen salt okunur değildir: Debian güvenlik adresini düzeltir, RPi anahtar paketini kurar, depo ve pin dosyalarını ekler ve `apt update` çalıştırır. Masaüstü paketlerinin hiçbirini kurmaz.
 
@@ -57,18 +57,18 @@ Scripti tekrar çalıştırmak güvenlidir. Günlüğü `/var/log/bpi-rpd-setup.
 
 İlk soru scriptin kendi dilidir (İngilizce veya Türkçe). Köşeli parantezdeki değeri kabul etmek için Enter'a basın. Hiçbir şey değiştirilmeden önce özet gösterilip onay istenir.
 
-| Soru | Değişken | Varsayılan |
-|---|---|---|
-| Script dili | `SCRIPT_LANG` (`en` / `tr`) | Sistem Türkçe ise `tr`, değilse `en` |
-| Sistem dili | `LOCALE` | Türkçe: `tr_TR.UTF-8`; İngilizce: sistemdeki mevcut değer |
-| Saat dilimi | `TIMEZONE` | Türkçe: `Europe/Istanbul`; İngilizce: mevcut değer |
-| Klavye düzeni | `KEYBOARD` | Türkçe: `tr`; İngilizce: mevcut değer |
-| WiFi ülke kodu | `WIFI_COUNTRY` | Saat diliminden, bulunamazsa `TR` |
-| Oturum | `SESSION` | `rpd-labwc` (Wayland); `rpd-x` X11'dir |
-| Otomatik giriş | `AUTOLOGIN` (`yes` / `no`) | `yes` |
-| Şifresiz sudo | `NOPASSWD_SUDO` (`yes` / `no`) | `yes` |
-| Pi-Apps | `PI_APPS` (`yes` / `no`) | `yes` |
-| (sorulmaz) | `TARGET_USER` | `sudo` komutunu çalıştıran kullanıcı |
+| Soru           | Değişken                       | Varsayılan                                                |
+| -------------- | ------------------------------ | --------------------------------------------------------- |
+| Script dili    | `SCRIPT_LANG` (`en` / `tr`)    | Sistem Türkçe ise `tr`, değilse `en`                      |
+| Sistem dili    | `LOCALE`                       | Türkçe: `tr_TR.UTF-8`; İngilizce: sistemdeki mevcut değer |
+| Saat dilimi    | `TIMEZONE`                     | Türkçe: `Europe/Istanbul`; İngilizce: mevcut değer        |
+| Klavye düzeni  | `KEYBOARD`                     | Türkçe: `tr`; İngilizce: mevcut değer                     |
+| WiFi ülke kodu | `WIFI_COUNTRY`                 | Saat diliminden, bulunamazsa `TR`                         |
+| Oturum         | `SESSION`                      | `rpd-labwc` (Wayland); `rpd-x` X11'dir                    |
+| Otomatik giriş | `AUTOLOGIN` (`yes` / `no`)     | `yes`                                                     |
+| Şifresiz sudo  | `NOPASSWD_SUDO` (`yes` / `no`) | `yes`                                                     |
+| Pi-Apps        | `PI_APPS` (`yes` / `no`)       | `yes`                                                     |
+| (sorulmaz)     | `TARGET_USER`                  | `sudo` komutunu çalıştıran kullanıcı                      |
 
 Komut satırında verilen değişkenin sorusu atlanır. `--yes` hiçbir şey sormaz; siz vermedikçe mevcut sistem dili, saat dilimi ve klavye korunur:
 
@@ -76,34 +76,34 @@ Komut satırında verilen değişkenin sorusu atlanır. `--yes` hiçbir şey sor
 sudo SCRIPT_LANG=tr LOCALE=tr_TR.UTF-8 TIMEZONE=Europe/Istanbul KEYBOARD=tr PI_APPS=no bash scripts/setup.sh --yes
 ```
 
-Seçimler `/etc/bpi-rpd-setup.conf` dosyasına kaydedilir. Sonraki çalıştırmada varsayılan olurlar ve `--verify` bunlara göre denetler. Sonradan `no` derseniz scriptin eklediği otomatik giriş veya sudo kuralı kaldırılır. Kurulu olan Pi-Apps kaldırılmaz.
+Seçimler `/etc/bpi-rpi-setup.conf` dosyasına kaydedilir. Sonraki çalıştırmada varsayılan olurlar ve `--verify` bunlara göre denetler. Sonradan `no` derseniz scriptin eklediği otomatik giriş veya sudo kuralı kaldırılır. Kurulu olan Pi-Apps kaldırılmaz.
 
 ## Neler kuruluyor
 
 Tüm paketler **Recommends kapalı** kurulur. Açık olunca apt 400'den fazla ek paket, ilk açılış sihirbazı ve Pi'ye özel EEPROM araçlarını da getiriyor. Bu yolla gelecek olan gerekli paketler listeye tek tek eklendi.
 
-| Grup | Paketler |
-|---|---|
-| Masaüstü | `rpd-wayland-core` `rpd-wayland-extras` `rpd-x-core` `rpd-theme` `rpd-preferences` `pi-greeter` |
-| Görünüm | `pixtrix-theme` `pixtrix-icons` `rpd-wallpaper-trixie` `fonts-nunito-sans` |
-| Donatılar | `mousepad` `eom` `evince` `xarchiver` `galculator` `lxtask` |
-| Ayar araçları | `rpcc` `pipanel` `rc-gui` `raindrop` `rasputin` `rp-prefapps` `grim` `gui-screenshot` |
-| Ses, font, masaüstü bütünleşmesi | `pipewire-alsa` `fonts-liberation2` `xdg-utils` `xdg-user-dirs` `upower` |
-| GPU (Mesa, Debian'dan) | `libgl1-mesa-dri` `libegl-mesa0` `libgles2` `libgbm1` `mesa-vulkan-drivers` `mesa-utils` |
-| Uygulamalar | `chromium` `chromium-sandbox` `chromium-l10n` `rpi-chromium-mods` `mpv` |
-| Dil ve klavye | `locales` `tzdata` `keyboard-configuration` |
-| Ağ | `network-manager` `iw` `wireless-regdb` `rfkill` |
-| apt dışından, isteğe bağlı | Pi-Apps: <https://github.com/Botspot/pi-apps> |
+| Grup                             | Paketler                                                                                        |
+| -------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Masaüstü                         | `rpd-wayland-core` `rpd-wayland-extras` `rpd-x-core` `rpd-theme` `rpd-preferences` `pi-greeter` |
+| Görünüm                          | `pixtrix-theme` `pixtrix-icons` `rpd-wallpaper-trixie` `fonts-nunito-sans`                      |
+| Donatılar                        | `mousepad` `eom` `evince` `xarchiver` `galculator` `lxtask`                                     |
+| Ayar araçları                    | `rpcc` `pipanel` `rc-gui` `raindrop` `rasputin` `rp-prefapps` `grim` `gui-screenshot`           |
+| Ses, font, masaüstü bütünleşmesi | `pipewire-alsa` `fonts-liberation2` `xdg-utils` `xdg-user-dirs` `upower`                        |
+| GPU (Mesa, Debian'dan)           | `libgl1-mesa-dri` `libegl-mesa0` `libgles2` `libgbm1` `mesa-vulkan-drivers` `mesa-utils`        |
+| Uygulamalar                      | `chromium` `chromium-sandbox` `chromium-l10n` `rpi-chromium-mods` `mpv`                         |
+| Dil ve klavye                    | `locales` `tzdata` `keyboard-configuration`                                                     |
+| Ağ                               | `network-manager` `iw` `wireless-regdb` `rfkill`                                                |
+| apt dışından, isteğe bağlı       | Pi-Apps: <https://github.com/Botspot/pi-apps>                                                   |
 
 ## Üçüncü taraf kaynaklar
 
-| Kaynak | Adres | Ne için |
-|---|---|---|
-| Raspberry Pi apt deposu | <http://archive.raspberrypi.com/debian> | Masaüstü, tema, ayar araçları |
-| Deponun anahtar paketi | <http://archive.raspberrypi.com/debian/pool/main/r/raspberrypi-archive-keyring/raspberrypi-archive-keyring_2025.1+rpt1_all.deb> | Depo imzası (SHA-256 denetlenir) |
-| Pi-Apps deposu | <https://github.com/Botspot/pi-apps> | Uygulama mağazası (isteğe bağlı) |
-| Pi-Apps kurucusu | <https://raw.githubusercontent.com/Botspot/pi-apps/master/install> | Scriptin kurulum için çalıştırdığı dosya |
-| Armbian imajı | <https://dl.armbian.com/bananapim4berry/Trixie_current_minimal> | Temel sistem |
+| Kaynak                  | Adres                                                                                                                           | Ne için                                  |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Raspberry Pi apt deposu | <http://archive.raspberrypi.com/debian>                                                                                         | Masaüstü, tema, ayar araçları            |
+| Deponun anahtar paketi  | <http://archive.raspberrypi.com/debian/pool/main/r/raspberrypi-archive-keyring/raspberrypi-archive-keyring_2025.1+rpt1_all.deb> | Depo imzası (SHA-256 denetlenir)         |
+| Pi-Apps deposu          | <https://github.com/Botspot/pi-apps>                                                                                            | Uygulama mağazası (isteğe bağlı)         |
+| Pi-Apps kurucusu        | <https://raw.githubusercontent.com/Botspot/pi-apps/master/install>                                                              | Scriptin kurulum için çalıştırdığı dosya |
+| Armbian imajı           | <https://dl.armbian.com/bananapim4berry/Trixie_current_minimal>                                                                 | Temel sistem                             |
 
 ## Sorunlar ve çözümleri
 
@@ -177,34 +177,34 @@ sudo dpkg-divert --rename --remove /usr/lib/aarch64-linux-gnu/rpcc/librpcc_about
 
 ## Sorun giderme
 
-| Belirti | Ne kontrol edilmeli |
-|---|---|
-| Siyah ekran veya oturum döngüsü | SSH ile X11'e geçin: `sudo SESSION=rpd-x bash scripts/setup.sh --yes`, sonra yeniden başlatın. Günlükler: `journalctl -b -u lightdm`, `~/.xsession-errors` |
-| Çizim yavaş | `eglinfo -B -p gbm`, `es2_info` veya `glxinfo -B` çıktısı `Mali-G31 (Panfrost)` göstermeli |
-| `eglinfo`'da `llvmpipe` görünüyor | Normaldir: yazılımsal "Device platform" girdisidir. GBM platformuna bakın |
-| WiFi yok | `lsmod \| grep rtw88`, `rfkill list`, `sudo dmesg \| grep rtw`, `nmtui` |
+| Belirti                           | Ne kontrol edilmeli                                                                                                                                        |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Siyah ekran veya oturum döngüsü   | SSH ile X11'e geçin: `sudo SESSION=rpd-x bash scripts/setup.sh --yes`, sonra yeniden başlatın. Günlükler: `journalctl -b -u lightdm`, `~/.xsession-errors` |
+| Çizim yavaş                       | `eglinfo -B -p gbm`, `es2_info` veya `glxinfo -B` çıktısı `Mali-G31 (Panfrost)` göstermeli                                                                 |
+| `eglinfo`'da `llvmpipe` görünüyor | Normaldir: yazılımsal "Device platform" girdisidir. GBM platformuna bakın                                                                                  |
+| WiFi yok                          | `lsmod \| grep rtw88`, `rfkill list`, `sudo dmesg \| grep rtw`, `nmtui`                                                                                    |
 
 ## Değiştirilen dosyalar
 
-| Yol | Değişiklik |
-|---|---|
-| `/etc/apt/sources.list.d/raspi.sources` | RPi deposu |
-| `/etc/apt/preferences.d/raspi-pin` | Pin kuralları |
-| `/etc/apt/sources.list.d/debian.sources` | Güvenlik deposu adresi |
-| `/etc/modprobe.d/8821cu.conf` | Kara liste satırı yorumlanır |
-| `/etc/modprobe.d/zz-bpi-wifi.conf` | rfkill ve ülke kodu |
-| `/etc/modules-load.d/panfrost.conf` | Panfrost açılışta yüklenir |
-| `/etc/xdg/labwc*/environment` | GLES2 çizicisi |
-| `/etc/X11/xorg.conf.d/20-sun4i-panfrost.conf` | Xorg GPU ayarı |
-| `/etc/chromium.d/99-panfrost` | Chromium bayrakları |
-| `/etc/mpv/mpv.conf` | Video çıkışı |
-| `/etc/netplan/99-network-manager.yaml` | Renderer |
-| `/etc/sudoers.d/90-<kullanıcı>-nopasswd` | Şifresiz sudo |
+| Yol                                                             | Değişiklik                               |
+| --------------------------------------------------------------- | ---------------------------------------- |
+| `/etc/apt/sources.list.d/raspi.sources`                         | RPi deposu                               |
+| `/etc/apt/preferences.d/raspi-pin`                              | Pin kuralları                            |
+| `/etc/apt/sources.list.d/debian.sources`                        | Güvenlik deposu adresi                   |
+| `/etc/modprobe.d/8821cu.conf`                                   | Kara liste satırı yorumlanır             |
+| `/etc/modprobe.d/zz-bpi-wifi.conf`                              | rfkill ve ülke kodu                      |
+| `/etc/modules-load.d/panfrost.conf`                             | Panfrost açılışta yüklenir               |
+| `/etc/xdg/labwc*/environment`                                   | GLES2 çizicisi                           |
+| `/etc/X11/xorg.conf.d/20-sun4i-panfrost.conf`                   | Xorg GPU ayarı                           |
+| `/etc/chromium.d/99-panfrost`                                   | Chromium bayrakları                      |
+| `/etc/mpv/mpv.conf`                                             | Video çıkışı                             |
+| `/etc/netplan/99-network-manager.yaml`                          | Renderer                                 |
+| `/etc/sudoers.d/90-<kullanıcı>-nopasswd`                        | Şifresiz sudo                            |
 | `/etc/lightdm/lightdm.conf`, `/etc/X11/default-display-manager` | Oturum, karşılama ekranı, otomatik giriş |
-| `/etc/locale.gen`, `/etc/default/locale` | Sistem dili |
-| `/etc/localtime`, `/etc/timezone` | Saat dilimi |
-| `/etc/default/keyboard` | Klavye düzeni |
-| `/etc/bpi-rpd-setup.conf` | Kaydedilen seçimler |
+| `/etc/locale.gen`, `/etc/default/locale`                        | Sistem dili                              |
+| `/etc/localtime`, `/etc/timezone`                               | Saat dilimi                              |
+| `/etc/default/keyboard`                                         | Klavye düzeni                            |
+| `/etc/bpi-rpi-setup.conf`                                       | Kaydedilen seçimler                      |
 
 ## Depo yapısı
 
