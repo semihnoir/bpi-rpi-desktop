@@ -11,6 +11,9 @@
 #   WIFI_COUNTRY=TR     SESSION=rpd-labwc|rpd-x
 #   AUTOLOGIN=yes|no    NOPASSWD_SUDO=yes|no   PI_APPS=yes|no   TARGET_USER=<name>
 set -euo pipefail
+# Under tr_TR the letter I falls outside [A-Z] and "i" upper-cases to a dotted I,
+# which broke values such as Europe/Istanbul. Run in a neutral locale.
+export LC_ALL=C.UTF-8
 
 RPI_URL=http://archive.raspberrypi.com/debian
 KEY_DEB=pool/main/r/raspberrypi-archive-keyring/raspberrypi-archive-keyring_2025.1+rpt1_all.deb
@@ -89,7 +92,7 @@ normalize() {
     SESSION)      case $v in 1) v=rpd-labwc ;; 2) v=rpd-x ;; esac ;;
     SCRIPT_LANG)  case $v in 1) v=en ;; 2) v=tr ;; esac ;;
     AUTOLOGIN|NOPASSWD_SUDO|PI_APPS)
-      case ${v,,} in y|yes|e|evet) v=yes ;; n|no|h|hayir) v=no ;; esac ;;
+      case ${v,,} in y|yes|e|evet) v=yes ;; n|no|h|hayir|hayır) v=no ;; esac ;;
   esac
   printf '%s' "$v"
 }
