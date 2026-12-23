@@ -2,6 +2,8 @@
 
 **English** | [Türkçe](README.tr.md)
 
+![Raspberry Pi OS desktop running on the Banana Pi M4 Berry](img/desktop.jpg)
+
 Turns a minimal Armbian install on the **Banana Pi M4 Berry** into a **Raspberry Pi OS desktop** with a single script: the original RPi panel, theme and settings tools, with GPU acceleration, WiFi, Chromium, mpv and Pi-Apps.
 
 |             |                                                                                                 |

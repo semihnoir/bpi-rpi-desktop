@@ -2,6 +2,8 @@
 
 [English](README.md) | **Türkçe**
 
+![Banana Pi M4 Berry üzerinde çalışan Raspberry Pi OS masaüstü](img/desktop.jpg)
+
 **Banana Pi M4 Berry** üzerindeki minimal Armbian kurulumunu tek bir script ile **Raspberry Pi OS masaüstüne** dönüştürür: orijinal RPi paneli, teması ve ayar araçları; GPU hızlandırma, WiFi, Chromium, mpv ve Pi-Apps ile birlikte.
 
 |              |                                                                                                 |
