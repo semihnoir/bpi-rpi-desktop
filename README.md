@@ -15,12 +15,15 @@ This is a community script. It is not affiliated with Raspberry Pi, Banana Pi or
 
 ## Before you run it
 
-The script is built for a personal desktop board and makes these choices on purpose:
+The script asks before it does the following. The defaults are **yes**, chosen for a personal desktop board:
 
-- **Passwordless sudo** for your user. Any program running as that user can become root.
-- **Automatic login** to the desktop. Anyone with physical access gets your session.
-- **A third-party apt repository** (`archive.raspberrypi.com`) is added.
-- **Pi-Apps** is installed with its official installer, fetched from the `master` branch (not pinned to a version or checksum).
+- **Passwordless sudo** (optional). Any program running as your user can become root.
+- **Automatic login** (optional). Anyone with physical access gets your session.
+- **Pi-Apps** (optional), installed with its official installer from the `master` branch (not pinned to a version or checksum).
+
+These always happen:
+
+- A **third-party apt repository** from Raspberry Pi is added (see [third-party sources](#third-party-sources)).
 - **Networking moves to NetworkManager**, so the board's IP address may change after the reboot.
 
 There is no uninstall script. The [changed files](#changed-files) table lists what to revert; reflashing the image is the clean way back.
@@ -36,7 +39,7 @@ sudo apt update && sudo apt install -y git curl
 git clone <repo-url> bpi-rpd-desktop
 cd bpi-rpd-desktop
 sudo bash scripts/setup.sh --dry-run   # optional: simulate the package install
-sudo bash scripts/setup.sh
+sudo bash scripts/setup.sh             # asks a few questions, then installs
 sudo reboot
 ```
 
@@ -50,17 +53,30 @@ The script is safe to run again. Its log is `/var/log/bpi-rpd-setup.log`.
 
 `--dry-run` is not completely read-only: it corrects the Debian security URL, installs the RPi keyring, adds the repository and pin files and runs `apt update`. It installs none of the desktop packages.
 
-### Settings
+### Questions and settings
 
-| Variable | Default | Meaning |
+The first question is the script's own language (English or Turkish). Press Enter to accept the value in brackets. A summary is shown and confirmed before anything changes.
+
+| Question | Variable | Default |
 |---|---|---|
-| `TARGET_USER` | the user who ran `sudo` | Who gets the desktop, autologin and sudo rule |
-| `WIFI_COUNTRY` | `TR` | Wireless regulatory domain. **Set your own country code** |
-| `SESSION` | `rpd-labwc` | `rpd-labwc` (Wayland) or `rpd-x` (X11) |
+| Script language | `SCRIPT_LANG` (`en` / `tr`) | `tr` if the system is Turkish, otherwise `en` |
+| System language | `LOCALE` | Turkish: `tr_TR.UTF-8`; English: current system value |
+| Time zone | `TIMEZONE` | Turkish: `Europe/Istanbul`; English: current system value |
+| Keyboard layout | `KEYBOARD` | Turkish: `tr`; English: current system value |
+| WiFi country code | `WIFI_COUNTRY` | From the time zone, otherwise `TR` |
+| Session | `SESSION` | `rpd-labwc` (Wayland); `rpd-x` is X11 |
+| Automatic login | `AUTOLOGIN` (`yes` / `no`) | `yes` |
+| Passwordless sudo | `NOPASSWD_SUDO` (`yes` / `no`) | `yes` |
+| Pi-Apps | `PI_APPS` (`yes` / `no`) | `yes` |
+| (not asked) | `TARGET_USER` | The user who ran `sudo` |
+
+A variable set on the command line skips its question. `--yes` asks nothing and keeps the current system language, time zone and keyboard unless you set them:
 
 ```bash
-sudo WIFI_COUNTRY=DE SESSION=rpd-x bash scripts/setup.sh
+sudo SCRIPT_LANG=en LOCALE=de_DE.UTF-8 TIMEZONE=Europe/Berlin KEYBOARD=de PI_APPS=no bash scripts/setup.sh --yes
 ```
+
+Choices are saved to `/etc/bpi-rpd-setup.conf`. On the next run they are the defaults, and `--verify` checks against them. Answering `no` later removes the autologin or the sudo rule that the script added. An already installed Pi-Apps is not removed.
 
 ## What gets installed
 
@@ -75,8 +91,19 @@ All packages are installed with **Recommends disabled**. With it enabled, apt pu
 | Audio, fonts, desktop integration | `pipewire-alsa` `fonts-liberation2` `xdg-utils` `xdg-user-dirs` `upower` |
 | GPU (Mesa, from Debian) | `libgl1-mesa-dri` `libegl-mesa0` `libgles2` `libgbm1` `mesa-vulkan-drivers` `mesa-utils` |
 | Applications | `chromium` `chromium-sandbox` `chromium-l10n` `rpi-chromium-mods` `mpv` |
+| Language and keyboard | `locales` `tzdata` `keyboard-configuration` |
 | Network | `network-manager` `iw` `wireless-regdb` `rfkill` |
-| Outside apt | [Pi-Apps](https://github.com/Botspot/pi-apps) |
+| Outside apt, optional | Pi-Apps: <https://github.com/Botspot/pi-apps> |
+
+## Third-party sources
+
+| Source | Address | Used for |
+|---|---|---|
+| Raspberry Pi apt repository | <http://archive.raspberrypi.com/debian> | Desktop, theme, settings tools |
+| Its keyring package | <http://archive.raspberrypi.com/debian/pool/main/r/raspberrypi-archive-keyring/raspberrypi-archive-keyring_2025.1+rpt1_all.deb> | Repository signature (SHA-256 checked) |
+| Pi-Apps repository | <https://github.com/Botspot/pi-apps> | App store (optional) |
+| Pi-Apps installer | <https://raw.githubusercontent.com/Botspot/pi-apps/master/install> | What the script runs to install it |
+| Armbian image | <https://dl.armbian.com/bananapim4berry/Trixie_current_minimal> | Base system |
 
 ## Problems and fixes
 
@@ -134,10 +161,11 @@ sudo dpkg-divert --rename --remove /usr/lib/aarch64-linux-gnu/rpcc/librpcc_about
 
 **Fix:** `/etc/netplan/99-network-manager.yaml` sets the netplan renderer to `NetworkManager`. `systemd-networkd-wait-online.service` is disabled. This takes effect after the reboot.
 
-### 9. Login, sudo and boot
+### 9. Language, login, sudo and boot
 
-- `/etc/sudoers.d/90-<user>-nopasswd`, validated with `visudo` before it is installed.
-- `/etc/lightdm/lightdm.conf` gets autologin, the session and the matching greeter; the default target becomes `graphical.target`.
+- The chosen locale is generated, the time zone set and the keyboard written to `/etc/default/keyboard`. labwc does not read that file, so `XKB_DEFAULT_LAYOUT` is also added to its `environment` files.
+- If you chose passwordless sudo: `/etc/sudoers.d/90-<user>-nopasswd`, validated with `visudo` before it is installed.
+- `/etc/lightdm/lightdm.conf` gets the session, the matching greeter and, if chosen, autologin; the default target becomes `graphical.target`.
 - The initramfs is updated at the end.
 
 ## Known limitations
@@ -151,7 +179,7 @@ sudo dpkg-divert --rename --remove /usr/lib/aarch64-linux-gnu/rpcc/librpcc_about
 
 | Symptom | What to check |
 |---|---|
-| Black screen or login loop | Over SSH, switch to X11: `sudo SESSION=rpd-x bash scripts/setup.sh`, then reboot. Logs: `journalctl -b -u lightdm`, `~/.xsession-errors` |
+| Black screen or login loop | Over SSH, switch to X11: `sudo SESSION=rpd-x bash scripts/setup.sh --yes`, then reboot. Logs: `journalctl -b -u lightdm`, `~/.xsession-errors` |
 | Slow drawing | `eglinfo -B -p gbm`, `es2_info` or `glxinfo -B` should report `Mali-G31 (Panfrost)` |
 | `llvmpipe` listed in `eglinfo` | Normal: it is the software "Device platform" entry. Judge by the GBM platform |
 | No WiFi | `lsmod \| grep rtw88`, `rfkill list`, `sudo dmesg \| grep rtw`, `nmtui` |
@@ -172,7 +200,11 @@ sudo dpkg-divert --rename --remove /usr/lib/aarch64-linux-gnu/rpcc/librpcc_about
 | `/etc/mpv/mpv.conf` | Video output |
 | `/etc/netplan/99-network-manager.yaml` | Renderer |
 | `/etc/sudoers.d/90-<user>-nopasswd` | Passwordless sudo |
-| `/etc/lightdm/lightdm.conf`, `/etc/X11/default-display-manager` | Autologin |
+| `/etc/lightdm/lightdm.conf`, `/etc/X11/default-display-manager` | Session, greeter, autologin |
+| `/etc/locale.gen`, `/etc/default/locale` | System language |
+| `/etc/localtime`, `/etc/timezone` | Time zone |
+| `/etc/default/keyboard` | Keyboard layout |
+| `/etc/bpi-rpd-setup.conf` | Saved choices |
 
 ## Repository layout
 
@@ -184,7 +216,7 @@ README.tr.md       Turkish version
 LICENSE            MIT license
 ```
 
-The script's comments and console messages are in Turkish (`HATA` = error, `UYARI` = warning).
+Turkish console messages are written without Turkish-specific letters so they stay readable on a plain console.
 
 ## References
 

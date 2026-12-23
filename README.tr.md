@@ -15,12 +15,15 @@ Bu bir topluluk scriptidir; Raspberry Pi, Banana Pi veya Armbian ile resmi bir b
 
 ## Çalıştırmadan önce
 
-Script kişisel bir masaüstü kartı için yazıldı ve şu tercihleri bilerek yapıyor:
+Script aşağıdakileri yapmadan önce sorar. Varsayılanlar, kişisel bir masaüstü kartı düşünülerek **evet** seçilmiştir:
 
-- Kullanıcınıza **şifresiz sudo** verilir. O kullanıcıyla çalışan her program root olabilir.
-- Masaüstüne **otomatik giriş** yapılır. Karta fiziksel erişimi olan herkes oturumunuzu kullanabilir.
-- **Üçüncü taraf bir apt deposu** (`archive.raspberrypi.com`) eklenir.
-- **Pi-Apps** resmi kurucusuyla, `master` dalından indirilerek kurulur (sürüm veya özet sabitlenmez).
+- **Şifresiz sudo** (isteğe bağlı). Kullanıcınızla çalışan her program root olabilir.
+- **Otomatik giriş** (isteğe bağlı). Karta fiziksel erişimi olan herkes oturumunuzu kullanabilir.
+- **Pi-Apps** (isteğe bağlı), resmi kurucusuyla `master` dalından kurulur (sürüm veya özet sabitlenmez).
+
+Bunlar her zaman yapılır:
+
+- Raspberry Pi'nin **üçüncü taraf apt deposu** eklenir ([üçüncü taraf kaynaklar](#üçüncü-taraf-kaynaklar)).
 - **Ağ yönetimi NetworkManager'a geçer**; yeniden başlatmadan sonra kartın IP adresi değişebilir.
 
 Kaldırma scripti yoktur. Geri alınacakları [değiştirilen dosyalar](#değiştirilen-dosyalar) tablosunda bulabilirsiniz; temiz dönüşün yolu imajı yeniden yazmaktır.
@@ -36,7 +39,7 @@ sudo apt update && sudo apt install -y git curl
 git clone <repo-url> bpi-rpd-desktop
 cd bpi-rpd-desktop
 sudo bash scripts/setup.sh --dry-run   # isteğe bağlı: paket kurulumunu simüle eder
-sudo bash scripts/setup.sh
+sudo bash scripts/setup.sh             # birkaç soru sorar, sonra kurar
 sudo reboot
 ```
 
@@ -50,17 +53,30 @@ Scripti tekrar çalıştırmak güvenlidir. Günlüğü `/var/log/bpi-rpd-setup.
 
 `--dry-run` tamamen salt okunur değildir: Debian güvenlik adresini düzeltir, RPi anahtar paketini kurar, depo ve pin dosyalarını ekler ve `apt update` çalıştırır. Masaüstü paketlerinin hiçbirini kurmaz.
 
-### Ayarlar
+### Sorular ve ayarlar
 
-| Değişken | Varsayılan | Anlamı |
+İlk soru scriptin kendi dilidir (İngilizce veya Türkçe). Köşeli parantezdeki değeri kabul etmek için Enter'a basın. Hiçbir şey değiştirilmeden önce özet gösterilip onay istenir.
+
+| Soru | Değişken | Varsayılan |
 |---|---|---|
-| `TARGET_USER` | `sudo` komutunu çalıştıran | Masaüstü, otomatik giriş ve sudo kuralı kime uygulanacak |
-| `WIFI_COUNTRY` | `TR` | Kablosuz ülke kodu |
-| `SESSION` | `rpd-labwc` | `rpd-labwc` (Wayland) veya `rpd-x` (X11) |
+| Script dili | `SCRIPT_LANG` (`en` / `tr`) | Sistem Türkçe ise `tr`, değilse `en` |
+| Sistem dili | `LOCALE` | Türkçe: `tr_TR.UTF-8`; İngilizce: sistemdeki mevcut değer |
+| Saat dilimi | `TIMEZONE` | Türkçe: `Europe/Istanbul`; İngilizce: mevcut değer |
+| Klavye düzeni | `KEYBOARD` | Türkçe: `tr`; İngilizce: mevcut değer |
+| WiFi ülke kodu | `WIFI_COUNTRY` | Saat diliminden, bulunamazsa `TR` |
+| Oturum | `SESSION` | `rpd-labwc` (Wayland); `rpd-x` X11'dir |
+| Otomatik giriş | `AUTOLOGIN` (`yes` / `no`) | `yes` |
+| Şifresiz sudo | `NOPASSWD_SUDO` (`yes` / `no`) | `yes` |
+| Pi-Apps | `PI_APPS` (`yes` / `no`) | `yes` |
+| (sorulmaz) | `TARGET_USER` | `sudo` komutunu çalıştıran kullanıcı |
+
+Komut satırında verilen değişkenin sorusu atlanır. `--yes` hiçbir şey sormaz; siz vermedikçe mevcut sistem dili, saat dilimi ve klavye korunur:
 
 ```bash
-sudo WIFI_COUNTRY=DE SESSION=rpd-x bash scripts/setup.sh
+sudo SCRIPT_LANG=tr LOCALE=tr_TR.UTF-8 TIMEZONE=Europe/Istanbul KEYBOARD=tr PI_APPS=no bash scripts/setup.sh --yes
 ```
+
+Seçimler `/etc/bpi-rpd-setup.conf` dosyasına kaydedilir. Sonraki çalıştırmada varsayılan olurlar ve `--verify` bunlara göre denetler. Sonradan `no` derseniz scriptin eklediği otomatik giriş veya sudo kuralı kaldırılır. Kurulu olan Pi-Apps kaldırılmaz.
 
 ## Neler kuruluyor
 
@@ -75,8 +91,19 @@ Tüm paketler **Recommends kapalı** kurulur. Açık olunca apt 400'den fazla ek
 | Ses, font, masaüstü bütünleşmesi | `pipewire-alsa` `fonts-liberation2` `xdg-utils` `xdg-user-dirs` `upower` |
 | GPU (Mesa, Debian'dan) | `libgl1-mesa-dri` `libegl-mesa0` `libgles2` `libgbm1` `mesa-vulkan-drivers` `mesa-utils` |
 | Uygulamalar | `chromium` `chromium-sandbox` `chromium-l10n` `rpi-chromium-mods` `mpv` |
+| Dil ve klavye | `locales` `tzdata` `keyboard-configuration` |
 | Ağ | `network-manager` `iw` `wireless-regdb` `rfkill` |
-| apt dışından | [Pi-Apps](https://github.com/Botspot/pi-apps) |
+| apt dışından, isteğe bağlı | Pi-Apps: <https://github.com/Botspot/pi-apps> |
+
+## Üçüncü taraf kaynaklar
+
+| Kaynak | Adres | Ne için |
+|---|---|---|
+| Raspberry Pi apt deposu | <http://archive.raspberrypi.com/debian> | Masaüstü, tema, ayar araçları |
+| Deponun anahtar paketi | <http://archive.raspberrypi.com/debian/pool/main/r/raspberrypi-archive-keyring/raspberrypi-archive-keyring_2025.1+rpt1_all.deb> | Depo imzası (SHA-256 denetlenir) |
+| Pi-Apps deposu | <https://github.com/Botspot/pi-apps> | Uygulama mağazası (isteğe bağlı) |
+| Pi-Apps kurucusu | <https://raw.githubusercontent.com/Botspot/pi-apps/master/install> | Scriptin kurulum için çalıştırdığı dosya |
+| Armbian imajı | <https://dl.armbian.com/bananapim4berry/Trixie_current_minimal> | Temel sistem |
 
 ## Sorunlar ve çözümleri
 
@@ -134,10 +161,11 @@ sudo dpkg-divert --rename --remove /usr/lib/aarch64-linux-gnu/rpcc/librpcc_about
 
 **Çözüm:** `/etc/netplan/99-network-manager.yaml` netplan renderer'ını `NetworkManager` yapar. `systemd-networkd-wait-online.service` devre dışı bırakılır. Yeniden başlatınca devreye girer.
 
-### 9. Giriş, sudo ve açılış
+### 9. Dil, giriş, sudo ve açılış
 
-- `/etc/sudoers.d/90-<kullanıcı>-nopasswd`, kurulmadan önce `visudo` ile denetlenir.
-- `/etc/lightdm/lightdm.conf` dosyasına otomatik giriş, oturum ve uygun karşılama ekranı yazılır; varsayılan hedef `graphical.target` olur.
+- Seçilen dil üretilir, saat dilimi ayarlanır, klavye `/etc/default/keyboard` dosyasına yazılır. labwc bu dosyayı okumadığı için `XKB_DEFAULT_LAYOUT` onun `environment` dosyalarına da eklenir.
+- Şifresiz sudo seçildiyse: `/etc/sudoers.d/90-<kullanıcı>-nopasswd`, kurulmadan önce `visudo` ile denetlenir.
+- `/etc/lightdm/lightdm.conf` dosyasına oturum, uygun karşılama ekranı ve seçildiyse otomatik giriş yazılır; varsayılan hedef `graphical.target` olur.
 - Sonda initramfs güncellenir.
 
 ## Bilinen sınırlamalar
@@ -151,7 +179,7 @@ sudo dpkg-divert --rename --remove /usr/lib/aarch64-linux-gnu/rpcc/librpcc_about
 
 | Belirti | Ne kontrol edilmeli |
 |---|---|
-| Siyah ekran veya oturum döngüsü | SSH ile X11'e geçin: `sudo SESSION=rpd-x bash scripts/setup.sh`, sonra yeniden başlatın. Günlükler: `journalctl -b -u lightdm`, `~/.xsession-errors` |
+| Siyah ekran veya oturum döngüsü | SSH ile X11'e geçin: `sudo SESSION=rpd-x bash scripts/setup.sh --yes`, sonra yeniden başlatın. Günlükler: `journalctl -b -u lightdm`, `~/.xsession-errors` |
 | Çizim yavaş | `eglinfo -B -p gbm`, `es2_info` veya `glxinfo -B` çıktısı `Mali-G31 (Panfrost)` göstermeli |
 | `eglinfo`'da `llvmpipe` görünüyor | Normaldir: yazılımsal "Device platform" girdisidir. GBM platformuna bakın |
 | WiFi yok | `lsmod \| grep rtw88`, `rfkill list`, `sudo dmesg \| grep rtw`, `nmtui` |
@@ -172,7 +200,11 @@ sudo dpkg-divert --rename --remove /usr/lib/aarch64-linux-gnu/rpcc/librpcc_about
 | `/etc/mpv/mpv.conf` | Video çıkışı |
 | `/etc/netplan/99-network-manager.yaml` | Renderer |
 | `/etc/sudoers.d/90-<kullanıcı>-nopasswd` | Şifresiz sudo |
-| `/etc/lightdm/lightdm.conf`, `/etc/X11/default-display-manager` | Otomatik giriş |
+| `/etc/lightdm/lightdm.conf`, `/etc/X11/default-display-manager` | Oturum, karşılama ekranı, otomatik giriş |
+| `/etc/locale.gen`, `/etc/default/locale` | Sistem dili |
+| `/etc/localtime`, `/etc/timezone` | Saat dilimi |
+| `/etc/default/keyboard` | Klavye düzeni |
+| `/etc/bpi-rpd-setup.conf` | Kaydedilen seçimler |
 
 ## Depo yapısı
 

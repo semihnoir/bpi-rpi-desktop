@@ -13,7 +13,9 @@ sudo reboot
 bash ~/.claude/skills/bpi-rpd-desktop/scripts/setup.sh --verify
 ```
 Gunluk: `/var/log/bpi-rpd-setup.log`. Betik tekrar calistirilabilir.
-Ayarlar: `TARGET_USER`, `WIFI_COUNTRY` (TR), `SESSION` (`rpd-labwc` | `rpd-x`).
+Betik etkilesimlidir (`--yes` ile sormaz). Degiskenler: `SCRIPT_LANG` (en|tr), `LOCALE`, `TIMEZONE`, `KEYBOARD`,
+`WIFI_COUNTRY`, `SESSION` (`rpd-labwc` | `rpd-x`), `AUTOLOGIN`, `NOPASSWD_SUDO`, `PI_APPS` (yes|no), `TARGET_USER`.
+Secimler `/etc/bpi-rpd-setup.conf` dosyasina kaydedilir.
 Yeni bir karta tasirken bu klasoru (`~/.claude/skills/bpi-rpd-desktop`) kopyalamak yeterli.
 
 ## Adimlar ve nedenleri
@@ -31,9 +33,10 @@ Yeni bir karta tasirken bu klasoru (`~/.claude/skills/bpi-rpd-desktop`) kopyalam
    - PanVK (Vulkan) bu GPU'da resmi degil, acilmaz. Donanim video cozme (cedrus) Debian ffmpeg/chromium'da yok;
      video CPU ile cozulur, GPU yalnizca goruntuler.
 5. **Ag**: netplan renderer `NetworkManager` (panel WiFi menusu). Yeniden baslatinca IP degisebilir.
-6. **Sudo**: `/etc/sudoers.d/90-<kullanici>-nopasswd` (visudo ile denetlenir).
-7. **Otomatik giris**: `/etc/lightdm/lightdm.conf` `[Seat:*]`.
-8. **Pi-Apps**: resmi kurucu, normal kullanici olarak.
+6. **Sudo** (istege bagli): `/etc/sudoers.d/90-<kullanici>-nopasswd` (visudo ile denetlenir).
+7. **Otomatik giris** (istege bagli): `/etc/lightdm/lightdm.conf` `[Seat:*]`.
+8. **Pi-Apps** (istege bagli, https://github.com/Botspot/pi-apps): resmi kurucu, normal kullanici olarak.
+9. **Dil/bolge**: locale, saat dilimi, klavye; labwc icin `XKB_DEFAULT_LAYOUT`.
 
 ## Sorun giderme
 - Control Centre ekrana sigmiyor: "Hakkinda" eklentisi apt gecmisindeki uzun imaj derleme komutunu basar
@@ -41,7 +44,7 @@ Yeni bir karta tasirken bu klasoru (`~/.claude/skills/bpi-rpd-desktop`) kopyalam
 - `eglinfo`'da `llvmpipe` satiri normaldir (yazilim "Device platform" aygiti). Olcut: `eglinfo -B -p gbm`,
   `es2_info`, `glxinfo -B` -> `Mali-G31 (Panfrost)`.
 - Pi-Apps "MISSING Default Debian Repositories": guvenlik deposu `.../debian-security` olmali (betik duzeltir).
-- Siyah ekran / oturum dongusu: SSH ile `SESSION=rpd-x sudo -E bash setup.sh`; `journalctl -b -u lightdm`, `~/.xsession-errors`.
+- Siyah ekran / oturum dongusu: SSH ile `sudo SESSION=rpd-x bash setup.sh --yes`; `journalctl -b -u lightdm`, `~/.xsession-errors`.
 - Cizim yavas: yukaridaki olcutler `llvmpipe` gosteriyorsa 4. adimi kontrol et.
 - WiFi yok: `lsmod | grep rtw88`, `rfkill list`, `dmesg | grep rtw`, `nmtui`.
 
