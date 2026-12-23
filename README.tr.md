@@ -4,6 +4,8 @@
 
 ![Banana Pi M4 Berry üzerinde çalışan Raspberry Pi OS masaüstü](img/desktop.jpg)
 
+*Ekran görüntüsündeki sistemde çekirdek, kurulumdan sonra `armbian-config` ile elle `edge` sürümüne yükseltilmiştir. Aşağıdaki imaj `current` çekirdekle gelir.*
+
 **Banana Pi M4 Berry** üzerindeki minimal Armbian kurulumunu tek bir script ile **Raspberry Pi OS masaüstüne** dönüştürür: orijinal RPi paneli, teması ve ayar araçları; GPU hızlandırma, WiFi, Chromium, mpv ve Pi-Apps ile birlikte.
 
 |              |                                                                                                 |
@@ -125,7 +127,12 @@ Deponun anahtar paketi indirilir ve kurulmadan önce script içindeki sabit SHA-
 
 **Çözüm:** Kara liste satırı yorum satırı yapılır. `/etc/modprobe.d/zz-bpi-wifi.conf` `rfkill default_state=1` ve ülke kodunu ayarlar. `zz-` öneki dosyanın en son okunup baskın gelmesini sağlar.
 
-**Not:** `armbian-bsp` güncellemesi kara listeyi geri getirebilir. WiFi kaybolursa scripti tekrar çalıştırın.
+**Çekirdek yükseltmesinden sonra:** çekirdeği değiştirmek (örneğin `armbian-config` ile) veya `armbian-bsp` güncellemesi sürücüyü yeniden kara listeye alır. Script tekrar çalıştırılınca düzelir:
+
+```bash
+sudo bash scripts/setup.sh --yes
+sudo reboot
+```
 
 ### 3. Masaüstü CPU ile çiziliyor (Wayland)
 

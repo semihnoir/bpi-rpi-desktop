@@ -4,6 +4,8 @@
 
 ![Raspberry Pi OS desktop running on the Banana Pi M4 Berry](img/desktop.jpg)
 
+*The screenshot shows the `edge` kernel, upgraded by hand with `armbian-config` after installation. The image below ships `current`.*
+
 Turns a minimal Armbian install on the **Banana Pi M4 Berry** into a **Raspberry Pi OS desktop** with a single script: the original RPi panel, theme and settings tools, with GPU acceleration, WiFi, Chromium, mpv and Pi-Apps.
 
 |             |                                                                                                 |
@@ -125,7 +127,12 @@ The repository's keyring package is downloaded and checked against a SHA-256 har
 
 **Fix:** the blacklist line is commented out. `/etc/modprobe.d/zz-bpi-wifi.conf` sets `rfkill default_state=1` and the regulatory domain. The `zz-` prefix makes it load last so it wins.
 
-**Note:** an `armbian-bsp` update can restore the blacklist. Run the script again if WiFi disappears.
+**After a kernel upgrade:** changing the kernel (for example through `armbian-config`), or an `armbian-bsp` update, puts the driver back on the blacklist. Run the script again and it removes it:
+
+```bash
+sudo bash scripts/setup.sh --yes
+sudo reboot
+```
 
 ### 3. The desktop renders on the CPU (Wayland)
 
